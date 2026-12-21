@@ -7,6 +7,7 @@ const ADMIN_EMAIL='kapilnarula27july@gmail.com';
 const authBtn=document.getElementById('authBtn');
 const authState=document.getElementById('authState');
 const regForm=document.getElementById('reg-form');
+const adminPreview=document.getElementById('adminPreview');
 let auth=null;
 try{firebase.initializeApp(firebaseConfig);auth=firebase.auth();auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(error){authState.textContent='Authentication is temporarily unavailable. Please try again later.';authBtn.disabled=true}
 if(auth){
@@ -19,6 +20,7 @@ if(auth){
     regForm.classList.toggle('locked',!signedIn);
     authState.innerHTML=signedIn?`Verified Google account: <strong>${user.email}</strong>${user.email.toLowerCase()===ADMIN_EMAIL?'<br><span class="admin-badge">ADMIN ACCESS ENABLED</span>':''}`:'Sign-in required before registration.';
     document.body.classList.toggle('admin-user',signedIn&&user.email.toLowerCase()===ADMIN_EMAIL);
+    adminPreview.hidden=!(signedIn&&user.email.toLowerCase()===ADMIN_EMAIL);
   });
   authBtn.addEventListener('click',async()=>{try{if(auth.currentUser){await auth.signOut()}else{await auth.signInWithPopup(provider)}}catch(error){authState.textContent=error.code==='auth/popup-blocked'?'Please allow popups for Google sign-in.':'Google sign-in was not completed.'}});
 }
