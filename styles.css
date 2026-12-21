@@ -31,3 +31,13 @@ html,body{max-width:100%;overflow-x:hidden}img,video,canvas,svg{max-width:100%;h
  .ist-clock{color:var(--muted);font-size:10px;letter-spacing:.6px;white-space:nowrap;border-right:1px solid var(--line);padding-right:16px;font-variant-numeric:tabular-nums}@media(max-width:1250px){.ist-clock{display:none}}@media(max-width:800px){.ist-clock{display:none}}
  .award-banner{width:100%;height:96px;object-fit:cover;object-position:center;border:1px solid #d5ae68;margin-bottom:14px}.lor-sheet .award-banner{height:82px}
  .award-sheet{grid-template-columns:1fr}.award-content{padding:24px 42px}.award-banner{height:150px;object-fit:cover;object-position:center}.lor-sheet .award-banner{height:125px}@media(max-width:800px){.award-content{padding:18px 10px}.award-banner,.lor-sheet .award-banner{height:auto;aspect-ratio:4/1;object-fit:cover}}
+ .award-banner{height:auto;aspect-ratio:2176/728;object-fit:contain;object-position:center;background:#0b0909;margin-bottom:18px}.lor-sheet .award-banner{height:auto;aspect-ratio:2176/728}.award-footer>div:last-child{min-width:82px;min-height:82px;display:grid;place-items:center}.award-footer>div:last-child:empty{border:2px dashed #9b1710;background:#fff7e8}.award-footer>div:last-child:empty:after{content:'QR';font:700 14px 'DM Sans';color:#9b1710;letter-spacing:2px}@media(max-width:800px){.award-banner,.lor-sheet .award-banner{height:auto;aspect-ratio:2176/728;object-fit:contain}}
+/* Final award-document presentation: preserve the complete banner and remove legacy poster columns. */
+.award-sheet{grid-template-columns:1fr;border:5px solid #0b0909;box-shadow:inset 0 0 0 3px #9b1710,0 16px 50px rgba(0,0,0,.3)}
+.award-poster{display:none!important}
+.award-content{padding:24px 42px}
+.award-banner{display:block;width:100%;height:auto;aspect-ratio:2176/728;object-fit:contain;object-position:center;background:#0b0909;margin:0 0 18px}
+.lor-sheet .award-banner{height:auto;aspect-ratio:2176/728}
+#certificateQr:empty,#lorQr:empty{width:82px;height:82px;border:2px dashed #9b1710;background:#fff7e8;display:grid;place-items:center}
+#certificateQr:empty::after,#lorQr:empty::after{content:'QR';font:700 14px 'DM Sans';color:#9b1710;letter-spacing:2px}
+@media(max-width:800px){.award-content{padding:18px 10px}.award-banner,.lor-sheet .award-banner{height:auto;aspect-ratio:2176/728;object-fit:contain}}
