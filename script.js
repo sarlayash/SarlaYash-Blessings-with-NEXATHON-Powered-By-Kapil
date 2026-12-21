@@ -49,6 +49,10 @@ document.getElementById('copyUpi').addEventListener('click',async()=>{await navi
 document.getElementById('bellButton').addEventListener('click',()=>document.getElementById('notificationPopover').classList.toggle('open'));
 document.addEventListener('click',e=>{if(!e.target.closest('.notification-menu'))document.getElementById('notificationPopover').classList.remove('open')});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
+// Never display placeholder business metrics as if they were real.
+const adminMetricCards=document.querySelectorAll('#admin .admin-metrics>div');
+if(adminMetricCards.length===4){adminMetricCards[0].querySelector('strong').textContent='0';adminMetricCards[0].querySelector('span').textContent='No confirmed participants yet';adminMetricCards[1].querySelector('strong').textContent='0';adminMetricCards[1].querySelector('span').textContent='Awaiting manual review';adminMetricCards[2].querySelector('strong').textContent='₹0';adminMetricCards[2].querySelector('span').textContent='Confirmed payments only';adminMetricCards[3].querySelector('strong').textContent='Not calculated';adminMetricCards[3].querySelector('span').textContent='Based on recorded setup tasks'}
+if(auth&&db)auth.onAuthStateChanged(user=>{if(!user||user.email.toLowerCase()!==ADMIN_EMAIL)return;db.ref('registrations').on('value',snap=>{let confirmed=0,pending=0,revenue=0;snap.forEach(u=>u.forEach(r=>{const item=r.val()||{};if(item.paymentStatus==='confirmed'){confirmed++;revenue+=199}else if(item.paymentStatus==='verification_pending')pending++}));if(adminMetricCards.length===4){adminMetricCards[0].querySelector('strong').textContent=confirmed;adminMetricCards[0].querySelector('span').textContent=confirmed?'Live database count':'No confirmed participants yet';adminMetricCards[1].querySelector('strong').textContent=pending;adminMetricCards[2].querySelector('strong').textContent=`₹${revenue.toLocaleString('en-IN')}`}})});
 
 // 60-second narrated intro controller. Starts muted for browser autoplay compliance.
 const videoPoster=document.getElementById('videoPoster');
