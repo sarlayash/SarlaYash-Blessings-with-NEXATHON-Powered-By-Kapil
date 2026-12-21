@@ -10,6 +10,7 @@ const regForm=document.getElementById('reg-form');
 const adminPreview=document.getElementById('adminPreview');
 const userDashboard=document.getElementById('userDashboard');
 const adminNotifications=document.getElementById('adminNotifications');
+const registrationStatus=document.getElementById('registrationStatus');
 const notificationMenu=document.getElementById('notificationMenu');
 const popoverList=document.getElementById('popoverList');
 const bellBadge=document.getElementById('bellBadge');
@@ -37,7 +38,11 @@ if(auth){
   });
   authBtn.addEventListener('click',async()=>{try{if(auth.currentUser){await auth.signOut()}else{await auth.signInWithPopup(provider)}}catch(error){authState.textContent=error.code==='auth/popup-blocked'?'Please allow popups for Google sign-in.':'Google sign-in was not completed.'}});
 }
-regForm.addEventListener('submit',e=>{e.preventDefault();if(!auth?.currentUser){authState.textContent='Please sign in with Google before registering.';return}document.getElementById('form-note').textContent='Registration and payment reference submitted. Admin verification is pending.';e.target.reset()});
+function istNow(){return new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Kolkata'}))}
+function registrationWindow(){const now=istNow(),day=now.getDate(),hour=now.getHours();if(hour>=18||hour<9)return {open:false,label:'Portal locked for daily maintenance · reopens at 9:00 AM IST'};if(day>=1&&day<25)return {open:true,label:'Registrations open · closes on the 25th at 6:00 PM IST'};return {open:false,label:'Registrations closed for this edition · opens on the 1st'} }
+function refreshRegistrationWindow(){const state=registrationWindow();registrationStatus.textContent=state.label;regForm.classList.toggle('schedule-locked',!state.open);regForm.querySelector('button[type=submit]').disabled=!state.open}
+refreshRegistrationWindow();setInterval(refreshRegistrationWindow,30000);
+regForm.addEventListener('submit',e=>{e.preventDefault();const state=registrationWindow();if(!state.open){document.getElementById('form-note').textContent=state.label;return}if(!auth?.currentUser){authState.textContent='Please sign in with Google before registering.';return}const key=`nexathon-unpaid-${auth.currentUser.uid}`,attempts=Number(localStorage.getItem(key)||0);if(attempts>=2){document.getElementById('form-note').textContent='This account is blocked from further unpaid registrations.';return}localStorage.setItem(key,attempts+1);document.getElementById('form-note').textContent='Registration and payment reference submitted. Admin verification is pending.';e.target.reset()});
 document.getElementById('copyUpi').addEventListener('click',async()=>{await navigator.clipboard.writeText('9873152277@PTSBI');document.getElementById('copyUpi').textContent='Copied ✓';setTimeout(()=>document.getElementById('copyUpi').textContent='Copy UPI ID',1800)});
 document.getElementById('bellButton').addEventListener('click',()=>document.getElementById('notificationPopover').classList.toggle('open'));
 document.addEventListener('click',e=>{if(!e.target.closest('.notification-menu'))document.getElementById('notificationPopover').classList.remove('open')});
