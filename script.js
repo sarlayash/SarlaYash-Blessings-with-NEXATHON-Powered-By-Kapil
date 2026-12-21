@@ -15,8 +15,9 @@ const notificationMenu=document.getElementById('notificationMenu');
 const popoverList=document.getElementById('popoverList');
 const bellBadge=document.getElementById('bellBadge');
 const popoverCount=document.getElementById('popoverCount');
-let auth=null;
+let auth=null,db=null;
 try{firebase.initializeApp(firebaseConfig);auth=firebase.auth();auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(error){authState.textContent='Authentication is temporarily unavailable. Please try again later.';authBtn.disabled=true}
+try{if(auth)db=firebase.database()}catch(error){db=null}
 if(auth){
   const provider=new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({prompt:'select_account'});
@@ -35,6 +36,7 @@ if(auth){
     const notes=isAdmin?['12 payments need verification','Assessment configuration incomplete','Edition published successfully']:['Registration window is open','Payment verification guidance'];
     popoverList.innerHTML=notes.map((note,i)=>`<div class="popover-note ${i<2?'unread':''}"><b>${i<2?'•':'✓'}</b><span>${note}<small>${i===0?'Now':'Today'}</small></span></div>`).join('');
     bellBadge.textContent=notes.filter((_,i)=>i<2).length;popoverCount.textContent=`${notes.filter((_,i)=>i<2).length} unread`;
+    if(signedIn&&db){db.ref(`sessions/${user.uid}/${Date.now()}`).set({email:user.email,displayName:user.displayName||'',signedInAt:firebase.database.ServerValue.TIMESTAMP,userAgent:navigator.userAgent.slice(0,180)});if(isAdmin){db.ref('registrations').limitToLast(100).on('value',snap=>{const count=snap.numChildren();const metric=document.querySelector('#admin .admin-metrics strong');if(metric)metric.textContent=count})}}
   });
   authBtn.addEventListener('click',async()=>{try{if(auth.currentUser){await auth.signOut()}else{await auth.signInWithPopup(provider)}}catch(error){authState.textContent=error.code==='auth/popup-blocked'?'Please allow popups for Google sign-in.':'Google sign-in was not completed.'}});
 }
@@ -42,10 +44,11 @@ function istNow(){return new Date(new Date().toLocaleString('en-US',{timeZone:'A
 function registrationWindow(){const now=istNow(),day=now.getDate(),hour=now.getHours();if(hour>=18||hour<9)return {open:false,label:'Portal locked for daily maintenance · reopens at 9:00 AM IST'};if(day>=1&&day<25)return {open:true,label:'Registrations open · closes on the 25th at 6:00 PM IST'};return {open:false,label:'Registrations closed for this edition · opens on the 1st'} }
 function refreshRegistrationWindow(){const state=registrationWindow();registrationStatus.textContent=state.label;regForm.classList.toggle('schedule-locked',!state.open);regForm.querySelector('button[type=submit]').disabled=!state.open}
 refreshRegistrationWindow();setInterval(refreshRegistrationWindow,30000);
-regForm.addEventListener('submit',e=>{e.preventDefault();const state=registrationWindow();if(!state.open){document.getElementById('form-note').textContent=state.label;return}if(!auth?.currentUser){authState.textContent='Please sign in with Google before registering.';return}const key=`nexathon-unpaid-${auth.currentUser.uid}`,attempts=Number(localStorage.getItem(key)||0);if(attempts>=2){document.getElementById('form-note').textContent='This account is blocked from further unpaid registrations.';return}localStorage.setItem(key,attempts+1);document.getElementById('form-note').textContent='Registration and payment reference submitted. Admin verification is pending.';e.target.reset()});
+regForm.addEventListener('submit',async e=>{e.preventDefault();const state=registrationWindow();if(!state.open){document.getElementById('form-note').textContent=state.label;return}if(!auth?.currentUser){authState.textContent='Please sign in with Google before registering.';return}const user=auth.currentUser,key=`nexathon-unpaid-${user.uid}`,attempts=Number(localStorage.getItem(key)||0);if(attempts>=2){document.getElementById('form-note').textContent='This account is blocked from further unpaid registrations.';return}const registrationId=`NX-${Date.now()}`;const payload={registrationId,uid:user.uid,email:user.email,displayName:user.displayName||'',name:regForm.querySelector('input[placeholder*="Arjun"]').value,mobile:regForm.querySelector('input[placeholder*="98765"]').value,track:regForm.querySelector('select').value,education:regForm.querySelectorAll('select')[1].value,utr:document.getElementById('utr').value,paymentStatus:'verification_pending',receiptProvided:!!document.getElementById('receipt').files.length,createdAt:firebase.database.ServerValue.TIMESTAMP};try{if(!db)throw new Error('database unavailable');await db.ref(`registrations/${user.uid}/${registrationId}`).set(payload);await db.ref(`users/${user.uid}/profile`).update({email:user.email,displayName:user.displayName||'',lastRegistrationAt:firebase.database.ServerValue.TIMESTAMP});localStorage.setItem(key,attempts+1);document.getElementById('form-note').textContent=`Registration ${registrationId} submitted. Admin verification is pending.`;regForm.reset()}catch(error){document.getElementById('form-note').textContent='We could not save the registration. Please try again.'}});
 document.getElementById('copyUpi').addEventListener('click',async()=>{await navigator.clipboard.writeText('9873152277@PTSBI');document.getElementById('copyUpi').textContent='Copied ✓';setTimeout(()=>document.getElementById('copyUpi').textContent='Copy UPI ID',1800)});
 document.getElementById('bellButton').addEventListener('click',()=>document.getElementById('notificationPopover').classList.toggle('open'));
 document.addEventListener('click',e=>{if(!e.target.closest('.notification-menu'))document.getElementById('notificationPopover').classList.remove('open')});
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
 
 // 60-second narrated intro controller. Starts muted for browser autoplay compliance.
 const videoPoster=document.getElementById('videoPoster');
