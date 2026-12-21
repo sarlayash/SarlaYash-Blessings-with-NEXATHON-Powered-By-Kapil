@@ -1,0 +1,30 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.token.email === 'kapilnarula27july@gmail.com')",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "registrations": {
+      "$uid": {
+        "$registrationId": {
+          ".read": "auth != null && (auth.uid === $uid || auth.token.email === 'kapilnarula27july@gmail.com')",
+          ".write": "auth != null && auth.uid === $uid && newData.child('uid').val() === auth.uid"
+        }
+      }
+    },
+    "sessions": {
+      "$uid": {
+        ".read": "auth != null && auth.token.email === 'kapilnarula27july@gmail.com'",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "recognition": {
+      "$id": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email === 'kapilnarula27july@gmail.com'"
+      }
+    }
+  }
+}
