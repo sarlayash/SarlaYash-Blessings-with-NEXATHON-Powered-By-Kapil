@@ -10,6 +10,10 @@ const regForm=document.getElementById('reg-form');
 const adminPreview=document.getElementById('adminPreview');
 const userDashboard=document.getElementById('userDashboard');
 const adminNotifications=document.getElementById('adminNotifications');
+const navActions=document.querySelector('.nav-actions');
+const istClock=document.createElement('div');istClock.className='ist-clock';istClock.setAttribute('aria-label','Current India Standard Time');navActions.prepend(istClock);
+function updateIstClock(){const now=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',weekday:'short',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(new Date());istClock.textContent=`IST · ${now}`}
+updateIstClock();setInterval(updateIstClock,1000);
 const recognitionTools=document.getElementById('recognitionTools');
 const registrationStatus=document.getElementById('registrationStatus');
 const notificationMenu=document.getElementById('notificationMenu');
