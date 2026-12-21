@@ -45,3 +45,4 @@ html,body{max-width:100%;overflow-x:hidden}img,video,canvas,svg{max-width:100%;h
 #certificateSheet,#lorSheet{display:block!important;grid-template-columns:none!important}
 #certificateSheet .award-poster,#lorSheet .award-poster{display:none!important;width:0!important;height:0!important;visibility:hidden!important}
 #certificateSheet .award-content,#lorSheet .award-content{display:flex!important;width:100%!important;max-width:none!important}
+#certificateSheet .award-logo,#lorSheet .award-logo{display:none!important}
