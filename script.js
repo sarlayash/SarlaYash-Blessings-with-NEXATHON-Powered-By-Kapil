@@ -10,6 +10,7 @@ const regForm=document.getElementById('reg-form');
 const adminPreview=document.getElementById('adminPreview');
 const userDashboard=document.getElementById('userDashboard');
 const adminNotifications=document.getElementById('adminNotifications');
+const recognitionTools=document.getElementById('recognitionTools');
 const registrationStatus=document.getElementById('registrationStatus');
 const notificationMenu=document.getElementById('notificationMenu');
 const popoverList=document.getElementById('popoverList');
@@ -31,6 +32,7 @@ if(auth){
     adminPreview.hidden=!(signedIn&&user.email.toLowerCase()===ADMIN_EMAIL);
     userDashboard.hidden=!signedIn;
     adminNotifications.hidden=!(signedIn&&user.email.toLowerCase()===ADMIN_EMAIL);
+    recognitionTools.hidden=!(signedIn&&user.email.toLowerCase()===ADMIN_EMAIL);
     notificationMenu.hidden=!signedIn;
     const isAdmin=signedIn&&user.email.toLowerCase()===ADMIN_EMAIL;
     const notes=isAdmin?['12 payments need verification','Assessment configuration incomplete','Edition published successfully']:['Registration window is open','Payment verification guidance'];
@@ -48,6 +50,10 @@ regForm.addEventListener('submit',async e=>{e.preventDefault();const state=regis
 document.getElementById('copyUpi').addEventListener('click',async()=>{await navigator.clipboard.writeText('9873152277@PTSBI');document.getElementById('copyUpi').textContent='Copied ✓';setTimeout(()=>document.getElementById('copyUpi').textContent='Copy UPI ID',1800)});
 document.getElementById('bellButton').addEventListener('click',()=>document.getElementById('notificationPopover').classList.toggle('open'));
 document.addEventListener('click',e=>{if(!e.target.closest('.notification-menu'))document.getElementById('notificationPopover').classList.remove('open')});
+const recognitionForm=document.getElementById('recognitionForm');let issuedRecognition=null;
+document.getElementById('winnerName').value='Demo Winner';document.getElementById('winnerScore').value='92/100';document.getElementById('winnerDate').value='2027-01-31';
+recognitionForm.addEventListener('submit',async e=>{e.preventDefault();if(!auth?.currentUser||auth.currentUser.email.toLowerCase()!==ADMIN_EMAIL)return;const id=`NX-${new Date().getFullYear()}-${Math.random().toString(36).slice(2,8).toUpperCase()}`,data={id,name:document.getElementById('winnerName').value,edition:document.getElementById('winnerEdition').value,track:document.getElementById('winnerTrack').value,score:document.getElementById('winnerScore').value||'Not published',date:document.getElementById('winnerDate').value,issuedBy:ADMIN_EMAIL,issuedAt:firebase.database.ServerValue.TIMESTAMP,status:'valid'};issuedRecognition=data;document.getElementById('certificateName').textContent=data.name;document.getElementById('certificateEdition').textContent=data.edition;document.getElementById('certificateTrack').textContent=data.track;document.getElementById('certificateScore').textContent=data.score;document.getElementById('lorName').textContent=data.name;document.getElementById('lorEdition').textContent=data.edition;document.getElementById('certificateId').textContent=`Certificate ID: ${id}`;document.getElementById('lorId').textContent=`Verification ID: ${id}`;document.getElementById('certificateQr').innerHTML='';document.getElementById('lorQr').innerHTML='';const verifyUrl=`${location.origin}${location.pathname.replace('index.html','')}verify.html?id=${encodeURIComponent(id)}`;new QRCode(document.getElementById('certificateQr'),{text:verifyUrl,width:82,height:82,colorDark:'#0b0909',colorLight:'#fff7e8'});new QRCode(document.getElementById('lorQr'),{text:verifyUrl,width:82,height:82,colorDark:'#0b0909',colorLight:'#fff7e8'});document.getElementById('recognitionPreview').hidden=false;document.getElementById('recognitionNote').textContent=`Issued ${id}. QR verification is ready.`;if(db)await db.ref(`recognition/${id}`).set(data)});
+document.getElementById('printRecognition').addEventListener('click',()=>{if(!issuedRecognition){document.getElementById('recognitionNote').textContent='Generate a certificate first.';return}window.print()});
 document.querySelectorAll('label.check').forEach(label=>{if(label.textContent.includes('competition rules'))label.innerHTML='<input type="checkbox" required /> I accept the <a href="#terms">Terms & Competition Rules</a> and <a href="#privacy">Privacy Policy</a>.'});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
 // Never display placeholder business metrics as if they were real.
