@@ -48,6 +48,7 @@ regForm.addEventListener('submit',async e=>{e.preventDefault();const state=regis
 document.getElementById('copyUpi').addEventListener('click',async()=>{await navigator.clipboard.writeText('9873152277@PTSBI');document.getElementById('copyUpi').textContent='Copied ✓';setTimeout(()=>document.getElementById('copyUpi').textContent='Copy UPI ID',1800)});
 document.getElementById('bellButton').addEventListener('click',()=>document.getElementById('notificationPopover').classList.toggle('open'));
 document.addEventListener('click',e=>{if(!e.target.closest('.notification-menu'))document.getElementById('notificationPopover').classList.remove('open')});
+document.querySelectorAll('label.check').forEach(label=>{if(label.textContent.includes('competition rules'))label.innerHTML='<input type="checkbox" required /> I accept the <a href="#terms">Terms & Competition Rules</a> and <a href="#privacy">Privacy Policy</a>.'});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
 // Never display placeholder business metrics as if they were real.
 const adminMetricCards=document.querySelectorAll('#admin .admin-metrics>div');
