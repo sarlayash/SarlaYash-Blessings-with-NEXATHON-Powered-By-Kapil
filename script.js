@@ -1,0 +1,3 @@
+document.querySelectorAll('[data-scroll]').forEach(button=>button.addEventListener('click',()=>document.querySelector(button.dataset.scroll).scrollIntoView({behavior:'smooth'})));
+document.getElementById('reg-form').addEventListener('submit',e=>{e.preventDefault();document.getElementById('form-note').textContent='You’re on the list. Watch your inbox for the arena briefing.';e.target.reset()});
+document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.dash-panel').forEach(p=>p.classList.remove('active'));tab.classList.add('active');document.getElementById(tab.dataset.panel).classList.add('active')}));
