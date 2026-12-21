@@ -41,3 +41,7 @@ html,body{max-width:100%;overflow-x:hidden}img,video,canvas,svg{max-width:100%;h
 #certificateQr:empty,#lorQr:empty{width:82px;height:82px;border:2px dashed #9b1710;background:#fff7e8;display:grid;place-items:center}
 #certificateQr:empty::after,#lorQr:empty::after{content:'QR';font:700 14px 'DM Sans';color:#9b1710;letter-spacing:2px}
 @media(max-width:800px){.award-content{padding:18px 10px}.award-banner,.lor-sheet .award-banner{height:auto;aspect-ratio:2176/728;object-fit:contain}}
+/* Hard stop for legacy two-column award markup and stale poster assets. */
+#certificateSheet,#lorSheet{display:block!important;grid-template-columns:none!important}
+#certificateSheet .award-poster,#lorSheet .award-poster{display:none!important;width:0!important;height:0!important;visibility:hidden!important}
+#certificateSheet .award-content,#lorSheet .award-content{display:flex!important;width:100%!important;max-width:none!important}
