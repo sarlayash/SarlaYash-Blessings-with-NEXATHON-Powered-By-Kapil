@@ -8,6 +8,8 @@ const authBtn=document.getElementById('authBtn');
 const authState=document.getElementById('authState');
 const regForm=document.getElementById('reg-form');
 const adminPreview=document.getElementById('adminPreview');
+const userDashboard=document.getElementById('userDashboard');
+const adminNotifications=document.getElementById('adminNotifications');
 let auth=null;
 try{firebase.initializeApp(firebaseConfig);auth=firebase.auth();auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(error){authState.textContent='Authentication is temporarily unavailable. Please try again later.';authBtn.disabled=true}
 if(auth){
@@ -21,10 +23,13 @@ if(auth){
     authState.innerHTML=signedIn?`Verified Google account: <strong>${user.email}</strong>${user.email.toLowerCase()===ADMIN_EMAIL?'<br><span class="admin-badge">ADMIN ACCESS ENABLED</span>':''}`:'Sign-in required before registration.';
     document.body.classList.toggle('admin-user',signedIn&&user.email.toLowerCase()===ADMIN_EMAIL);
     adminPreview.hidden=!(signedIn&&user.email.toLowerCase()===ADMIN_EMAIL);
+    userDashboard.hidden=!signedIn;
+    adminNotifications.hidden=!(signedIn&&user.email.toLowerCase()===ADMIN_EMAIL);
   });
   authBtn.addEventListener('click',async()=>{try{if(auth.currentUser){await auth.signOut()}else{await auth.signInWithPopup(provider)}}catch(error){authState.textContent=error.code==='auth/popup-blocked'?'Please allow popups for Google sign-in.':'Google sign-in was not completed.'}});
 }
-regForm.addEventListener('submit',e=>{e.preventDefault();if(!auth?.currentUser){authState.textContent='Please sign in with Google before registering.';return}document.getElementById('form-note').textContent='Identity verified. Your registration is ready for secure payment verification.';e.target.reset()});
+regForm.addEventListener('submit',e=>{e.preventDefault();if(!auth?.currentUser){authState.textContent='Please sign in with Google before registering.';return}document.getElementById('form-note').textContent='Registration and payment reference submitted. Admin verification is pending.';e.target.reset()});
+document.getElementById('copyUpi').addEventListener('click',async()=>{await navigator.clipboard.writeText('9873152277@PTSBI');document.getElementById('copyUpi').textContent='Copied ✓';setTimeout(()=>document.getElementById('copyUpi').textContent='Copy UPI ID',1800)});
 
 // 60-second narrated intro controller. Starts muted for browser autoplay compliance.
 const videoPoster=document.getElementById('videoPoster');
