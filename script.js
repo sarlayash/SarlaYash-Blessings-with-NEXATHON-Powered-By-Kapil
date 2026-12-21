@@ -32,14 +32,14 @@ if(auth){
     authBtn.classList.toggle('signed-in',signedIn);
     regForm.classList.toggle('locked',!signedIn);
     authState.innerHTML=signedIn?`Verified Google account: <strong>${user.email}</strong>${user.email.toLowerCase()===ADMIN_EMAIL?'<br><span class="admin-badge">ADMIN ACCESS ENABLED</span>':''}`:'Sign-in required before registration.';
-    document.body.classList.toggle('admin-user',signedIn&&user.email.toLowerCase()===ADMIN_EMAIL);
+    const isAdmin=signedIn&&user.email.toLowerCase()===ADMIN_EMAIL;
+    document.body.classList.toggle('admin-user',isAdmin);
     adminPreview.hidden=!(signedIn&&user.email.toLowerCase()===ADMIN_EMAIL);
     userDashboard.hidden=!signedIn;
     adminNotifications.hidden=!(signedIn&&user.email.toLowerCase()===ADMIN_EMAIL);
     recognitionTools.hidden=!(signedIn&&user.email.toLowerCase()===ADMIN_EMAIL);
     const participantPanel=document.getElementById('participant'),adminPanel=document.getElementById('admin');if(isAdmin){participantPanel.hidden=true;adminPanel.hidden=false;document.querySelectorAll('.dashboard-tabs .tab').forEach(t=>t.hidden=t.dataset.panel==='participant');document.querySelector('.dashboard-tabs .tab[data-panel="admin"]').classList.add('active');const adminHeading=adminPanel.querySelector('.dash-top h3');if(adminHeading)adminHeading.textContent='Live operations console';const adminStatus=adminPanel.querySelector('.dash-top .status');if(adminStatus)adminStatus.textContent='● Firebase connected'}
     notificationMenu.hidden=!signedIn;
-    const isAdmin=signedIn&&user.email.toLowerCase()===ADMIN_EMAIL;
     const notes=isAdmin?['12 payments need verification','Assessment configuration incomplete','Edition published successfully']:['Registration window is open','Payment verification guidance'];
     popoverList.innerHTML=notes.map((note,i)=>`<div class="popover-note ${i<2?'unread':''}"><b>${i<2?'•':'✓'}</b><span>${note}<small>${i===0?'Now':'Today'}</small></span></div>`).join('');
     bellBadge.textContent=notes.filter((_,i)=>i<2).length;popoverCount.textContent=`${notes.filter((_,i)=>i<2).length} unread`;
