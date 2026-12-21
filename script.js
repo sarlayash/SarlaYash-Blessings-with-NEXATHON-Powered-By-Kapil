@@ -10,6 +10,10 @@ const regForm=document.getElementById('reg-form');
 const adminPreview=document.getElementById('adminPreview');
 const userDashboard=document.getElementById('userDashboard');
 const adminNotifications=document.getElementById('adminNotifications');
+const notificationMenu=document.getElementById('notificationMenu');
+const popoverList=document.getElementById('popoverList');
+const bellBadge=document.getElementById('bellBadge');
+const popoverCount=document.getElementById('popoverCount');
 let auth=null;
 try{firebase.initializeApp(firebaseConfig);auth=firebase.auth();auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(error){authState.textContent='Authentication is temporarily unavailable. Please try again later.';authBtn.disabled=true}
 if(auth){
@@ -25,11 +29,18 @@ if(auth){
     adminPreview.hidden=!(signedIn&&user.email.toLowerCase()===ADMIN_EMAIL);
     userDashboard.hidden=!signedIn;
     adminNotifications.hidden=!(signedIn&&user.email.toLowerCase()===ADMIN_EMAIL);
+    notificationMenu.hidden=!signedIn;
+    const isAdmin=signedIn&&user.email.toLowerCase()===ADMIN_EMAIL;
+    const notes=isAdmin?['12 payments need verification','Assessment configuration incomplete','Edition published successfully']:['Registration window is open','Payment verification guidance'];
+    popoverList.innerHTML=notes.map((note,i)=>`<div class="popover-note ${i<2?'unread':''}"><b>${i<2?'•':'✓'}</b><span>${note}<small>${i===0?'Now':'Today'}</small></span></div>`).join('');
+    bellBadge.textContent=notes.filter((_,i)=>i<2).length;popoverCount.textContent=`${notes.filter((_,i)=>i<2).length} unread`;
   });
   authBtn.addEventListener('click',async()=>{try{if(auth.currentUser){await auth.signOut()}else{await auth.signInWithPopup(provider)}}catch(error){authState.textContent=error.code==='auth/popup-blocked'?'Please allow popups for Google sign-in.':'Google sign-in was not completed.'}});
 }
 regForm.addEventListener('submit',e=>{e.preventDefault();if(!auth?.currentUser){authState.textContent='Please sign in with Google before registering.';return}document.getElementById('form-note').textContent='Registration and payment reference submitted. Admin verification is pending.';e.target.reset()});
 document.getElementById('copyUpi').addEventListener('click',async()=>{await navigator.clipboard.writeText('9873152277@PTSBI');document.getElementById('copyUpi').textContent='Copied ✓';setTimeout(()=>document.getElementById('copyUpi').textContent='Copy UPI ID',1800)});
+document.getElementById('bellButton').addEventListener('click',()=>document.getElementById('notificationPopover').classList.toggle('open'));
+document.addEventListener('click',e=>{if(!e.target.closest('.notification-menu'))document.getElementById('notificationPopover').classList.remove('open')});
 
 // 60-second narrated intro controller. Starts muted for browser autoplay compliance.
 const videoPoster=document.getElementById('videoPoster');
