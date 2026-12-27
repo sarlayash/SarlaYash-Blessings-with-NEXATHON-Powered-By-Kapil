@@ -1,4 +1,12 @@
 document.querySelectorAll('[data-scroll]').forEach(button=>button.addEventListener('click',()=>document.querySelector(button.dataset.scroll).scrollIntoView({behavior:'smooth'})));
+const workspaceSidebar=document.createElement('aside');
+workspaceSidebar.className='workspace-sidebar';
+workspaceSidebar.innerHTML='<div class="workspace-brand"><img src="ChatGPT Image Dec 21, 2026, 11_42_33 AM.png" alt="Nexathon"/><strong>NEXATHON</strong><button class="sidebar-collapse" type="button" aria-label="Collapse navigation">‹</button></div><nav class="workspace-nav"><a href="#top">Overview</a><a href="#experience">Experience</a><a href="#tracks">Tracks</a><a href="#calendar">Calendar</a><a href="#prizes">Prizes</a><a href="#register">Registration</a><a href="#userDashboard">My dashboard</a><a href="#profileSection">My profile</a></nav><div class="workspace-footer"><span>Powered by Kapil</span></div>';
+document.body.prepend(workspaceSidebar);
+const sidebarCollapse=workspaceSidebar.querySelector('.sidebar-collapse');
+sidebarCollapse.addEventListener('click',()=>{document.body.classList.toggle('sidebar-collapsed');const collapsed=document.body.classList.contains('sidebar-collapsed');sidebarCollapse.textContent=collapsed?'›':'‹';sidebarCollapse.setAttribute('aria-label',collapsed?'Expand navigation':'Collapse navigation')});
+workspaceSidebar.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{if(window.innerWidth<=900)workspaceSidebar.style.transform='translateX(-100%)'}));
+const mobileNavButton=document.createElement('button');mobileNavButton.className='mobile-nav-button';mobileNavButton.type='button';mobileNavButton.textContent='☰';mobileNavButton.setAttribute('aria-label','Open navigation');document.body.appendChild(mobileNavButton);mobileNavButton.addEventListener('click',()=>{workspaceSidebar.style.transform='translateX(0)';});
 document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.dash-panel').forEach(p=>p.classList.remove('active'));tab.classList.add('active');document.getElementById(tab.dataset.panel).classList.add('active')}));
 
 // Firebase Google Authentication. Keep the admin allow-list exact and fail closed.
